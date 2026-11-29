@@ -89,6 +89,12 @@ export class ProfilePageComponent implements OnInit {
     const file = input.files?.[0];
     if (!file) return;
 
+    if (file.size > 2 * 1024 * 1024) {
+      this.errorMessage.set('Image trop lourde (limite : 2 Mo).');
+      input.value = '';
+      return;
+    }
+
     this.uploadingAvatar.set(true);
     this.successMessage.set('');
     this.errorMessage.set('');

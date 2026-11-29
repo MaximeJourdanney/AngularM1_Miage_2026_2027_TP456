@@ -1,8 +1,8 @@
-# Rapport de mini-projet TP4 — SoundVault (Guitar Practice Cloud)
+# Rapport de mini-projet TP4 — PRO Beat, Tempo & Practice
 
 ## 1. Objectif & cadrage
 
-Ce mini-projet étend le prototype **Guitar Practice Cloud** (TP1–TP3 : authentification JWT, profil, upload/streaming/suppression de backing tracks audio) vers une application web studio sombre complète (**SoundVault**) dédiée au partage audio et aux musiciens :
+Ce mini-projet étend le prototype initial (TP1–TP3 : authentification JWT, profil, upload/streaming/suppression de backing tracks audio) vers une application web studio sombre complète (**PRO Beat, Tempo & Practice**) dédiée au partage audio et aux musiciens :
 - Fichiers **publics** recherchables par tous et section **« Fichiers publics récemment ajoutés »**.
 - Fichiers **privés** partageables avec des utilisateurs/amis, avec **révocation** de partage.
 - **Barre de recherche** globale (*search files*) accessible depuis la barre supérieure et la page Découvrir.
@@ -43,7 +43,7 @@ Afin de garantir que les fonctionnalités et données des TP1–TP3 restent inta
   - `POST /api/friends/:id/accept` & `DELETE /api/friends/:id` : acceptation, refus/annulation ou suppression d'ami.
   - `GET /api/friends/activity` : activité récente paginée des amis acceptés.
 
-### Frontend (Angular 22 standalone + Signals — Interface SoundVault Dark Studio)
+### Frontend (Angular 22 standalone + Signals — Interface PRO Beat, Tempo & Practice)
 - **Architecture Shell** (`app.ts` / `app.html` / `app.css` / `styles.css`) :
   - Barre latérale fixe (navigation + carte utilisateur), barre supérieure avec recherche globale (`?q=...`), et **dock lecteur audio persistant** en bas d'écran (`AudioPlayerService`) avec égaliseur animé, boucle, vitesse (`0.75x`/`1x`/`1.25x`), favoris et téléchargement.
 - **Modèles & Services** :

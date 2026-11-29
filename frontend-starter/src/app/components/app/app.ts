@@ -5,7 +5,7 @@ import { AuthService } from '../../shared/services/auth.service';
 import { AudioPlayerService } from '../../shared/services/audio-player.service';
 
 /**
- * Shell principal SoundVault (Sidebar, Topbar avec recherche globale et Dock audio persistant).
+ * Shell principal PRO Beat, Tempo & Practice : Sidebar, Topbar avec recherche globale et Dock audio persistant.
  */
 @Component({
   selector: 'app-root',

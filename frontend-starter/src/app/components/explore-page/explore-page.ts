@@ -6,7 +6,7 @@ import { TrackService } from '../../shared/services/track.service';
 import { AudioPlayerService } from '../../shared/services/audio-player.service';
 
 /**
- * Page Découvrir & Recherche SoundVault :
+ * Page Découvrir & Recherche PRO Beat, Tempo & Practice :
  * - Connectée à la barre de recherche globale (?q=...)
  * - Fichiers publics récemment ajoutés
  * - Fichiers privés partagés avec moi

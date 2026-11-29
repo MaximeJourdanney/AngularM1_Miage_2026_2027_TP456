@@ -544,8 +544,16 @@ export function createApp() {
   app.use((error, _req, res, next) => {
     console.error("[error] Erreur reçue par le gestionnaire central", error);
 
+    if (error instanceof multer.MulterError) {
+      const messages = {
+        LIMIT_FILE_SIZE: "Fichier trop volumineux",
+        LIMIT_UNEXPECTED_FILE: "Champ de fichier inattendu",
+      };
+      return res.status(400).json({
+        message: messages[error.code] || "Erreur lors de l'envoi du fichier",
+      });
+    }
     if (
-      error instanceof multer.MulterError ||
       error?.message === "Format audio non accepté" ||
       error?.message?.startsWith("Format image non accepté")
     ) {

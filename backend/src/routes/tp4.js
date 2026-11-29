@@ -320,6 +320,7 @@ export function createTp4Router(auth) {
         id: String(userOrId._id || userOrId.id),
         name: userOrId.name,
         email: userOrId.email,
+        avatarUrl: userOrId.avatarUrl || "",
       };
     }
     return { id: String(userOrId) };
@@ -346,8 +347,8 @@ export function createTp4Router(auth) {
         $or: [{ requester: me }, { recipient: me }],
       })
         .sort({ updatedAt: -1 })
-        .populate("requester", "name email")
-        .populate("recipient", "name email")
+        .populate("requester", "name email avatarUrl")
+        .populate("recipient", "name email avatarUrl")
         .lean();
 
       const friends = [];

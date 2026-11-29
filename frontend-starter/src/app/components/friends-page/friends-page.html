@@ -41,7 +41,11 @@
         @for (req of incoming(); track req.friendshipId) {
           <div class="friend-row">
             <div class="person">
-              <span class="avatar-sm">{{ (req.from.name || 'U').slice(0, 1).toUpperCase() }}</span>
+              @if (req.from.avatarUrl) {
+                <img [src]="req.from.avatarUrl" alt="Avatar" class="avatar-sm-img" />
+              } @else {
+                <span class="avatar-sm">{{ (req.from.name || 'U').slice(0, 1).toUpperCase() }}</span>
+              }
               <div>
                 <b>{{ req.from.name || req.from.id }}</b>
                 @if (req.from.email) {
@@ -64,7 +68,11 @@
         @for (req of outgoing(); track req.friendshipId) {
           <div class="friend-row">
             <div class="person">
-              <span class="avatar-sm muted">{{ (req.to.name || 'U').slice(0, 1).toUpperCase() }}</span>
+              @if (req.to.avatarUrl) {
+                <img [src]="req.to.avatarUrl" alt="Avatar" class="avatar-sm-img" />
+              } @else {
+                <span class="avatar-sm muted">{{ (req.to.name || 'U').slice(0, 1).toUpperCase() }}</span>
+              }
               <div>
                 <b>{{ req.to.name || req.to.id }}</b>
                 @if (req.to.email) {
@@ -83,7 +91,11 @@
       @for (friend of friends(); track friend.friendshipId) {
         <div class="friend-row">
           <div class="person">
-            <span class="avatar-sm">{{ (friend.user.name || 'A').slice(0, 1).toUpperCase() }}</span>
+            @if (friend.user.avatarUrl) {
+              <img [src]="friend.user.avatarUrl" alt="Avatar" class="avatar-sm-img" />
+            } @else {
+              <span class="avatar-sm">{{ (friend.user.name || 'A').slice(0, 1).toUpperCase() }}</span>
+            }
             <div>
               <b>{{ friend.user.name || friend.user.id }}</b>
               @if (friend.user.email) {

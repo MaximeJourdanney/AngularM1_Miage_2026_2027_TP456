@@ -313,13 +313,29 @@
   animation: eq 0.9s infinite ease-in-out alternate;
 }
 
-.equalizer span:nth-child(2) { animation-delay: 0.2s; height: 14px; }
-.equalizer span:nth-child(3) { animation-delay: 0.4s; height: 11px; }
-.equalizer span:nth-child(4) { animation-delay: 0.15s; height: 16px; }
+.equalizer span:nth-child(2) {
+  animation-delay: 0.2s;
+  height: 14px;
+}
+
+.equalizer span:nth-child(3) {
+  animation-delay: 0.4s;
+  height: 11px;
+}
+
+.equalizer span:nth-child(4) {
+  animation-delay: 0.15s;
+  height: 16px;
+}
 
 @keyframes eq {
-  from { transform: scaleY(0.45); }
-  to { transform: scaleY(1); }
+  from {
+    transform: scaleY(0.45);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
 }
 
 .btn-fav,

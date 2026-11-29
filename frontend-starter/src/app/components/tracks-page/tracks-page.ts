@@ -10,7 +10,7 @@ import { AudioPlayerService } from '../../shared/services/audio-player.service';
 export type TrackFilter = 'all' | 'private' | 'public' | 'favorites';
 
 /**
- * Ma Bibliothèque SoundVault :
+ * Ma Bibliothèque PRO Beat, Tempo & Practice :
  * - Upload Drag & Drop avec barre de progression et choix Privé/Public
  * - Filtres rapides (Tous, Privés, Publics, Favoris)
  * - Partage privé 1-clic avec ses amis + révocation
