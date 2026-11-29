@@ -1,0 +1,30 @@
+.actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.btn-refresh {
+  background: #507166;
+}
+
+.btn-refresh:hover {
+  background: #3c564d;
+}
+
+.success {
+  color: #1b633b;
+  background: #e6f6ec;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  border: 1px solid #b8e6ca;
+}
+
+.user-details {
+  background: #f7faf9;
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid #dbe6e2;
+  margin-bottom: 1rem;
+}
