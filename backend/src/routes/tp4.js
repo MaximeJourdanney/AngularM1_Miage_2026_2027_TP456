@@ -1,4 +1,6 @@
 import express from "express";
+import fsPromises from "node:fs/promises";
+import path from "node:path";
 import mongoose from "mongoose";
 import { Track } from "../models/Track.js";
 import { User } from "../models/User.js";
@@ -548,6 +550,44 @@ export function createTp4Router(auth) {
         total,
         pages: Math.max(1, Math.ceil(total / limit)),
       });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  /** Supprime le compte de l'utilisateur connecté et nettoie ses pistes, partages, amis et fichiers. */
+  router.delete("/users/me", auth, async (req, res, next) => {
+    try {
+      const userId = req.auth.sub;
+      const user = await User.findById(userId).select("+avatarStoredName");
+      if (!user) {
+        return res.status(404).json({ message: "Utilisateur inconnu" });
+      }
+
+      const ownedTracks = await Track.find({ ownerId: userId }).select("+storedName");
+      const uploadsDir = path.resolve("data/uploads");
+      const avatarsDir = path.resolve("data/avatars");
+
+      await Promise.all([
+        ...ownedTracks.map((t) =>
+          t.storedName
+            ? fsPromises.unlink(path.join(uploadsDir, t.storedName)).catch(() => {})
+            : Promise.resolve(),
+        ),
+        user.avatarStoredName
+          ? fsPromises.unlink(path.join(avatarsDir, user.avatarStoredName)).catch(() => {})
+          : Promise.resolve(),
+      ]);
+
+      await Promise.all([
+        Track.deleteMany({ ownerId: userId }),
+        Track.updateMany({ sharedWith: userId }, { $pull: { sharedWith: userId } }),
+        Friendship.deleteMany({ $or: [{ requester: userId }, { recipient: userId }] }),
+        Activity.deleteMany({ $or: [{ actorId: userId }, { targetUserId: userId }] }),
+        User.findByIdAndDelete(userId),
+      ]);
+
+      res.status(204).end();
     } catch (error) {
       next(error);
     }

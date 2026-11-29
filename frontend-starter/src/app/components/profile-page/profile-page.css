@@ -61,3 +61,37 @@
 .avatar-upload {
   margin-bottom: 0;
 }
+
+.danger-zone {
+  margin-top: 2.2rem;
+  padding: 1.35rem 1.5rem;
+  border-radius: 14px;
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  background: rgba(244, 63, 94, 0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.danger-zone > div {
+  flex: 1;
+  min-width: 220px;
+}
+
+.danger-zone strong,
+.danger-zone small {
+  display: block;
+}
+
+.danger-zone small {
+  color: var(--text-secondary);
+  margin-top: 0.35rem;
+  line-height: 1.4;
+}
+
+.danger-zone .btn-danger {
+  padding: 0.65rem 1.15rem;
+  flex-shrink: 0;
+}

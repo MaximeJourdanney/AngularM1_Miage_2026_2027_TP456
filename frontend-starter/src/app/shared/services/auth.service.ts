@@ -81,6 +81,15 @@ export class AuthService {
     );
   }
 
+  /** Supprime définitivement le compte connecté et nettoie la session locale. */
+  deleteAccount() {
+    return this.http.delete<void>('/api/users/me').pipe(
+      tap(() => {
+        this.logout();
+      }),
+    );
+  }
+
   /**
    * Déconnexion : supprime le token et les données utilisateur du localStorage
    * et remet à zéro les Signals réactifs.

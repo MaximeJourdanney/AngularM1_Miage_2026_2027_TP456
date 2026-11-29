@@ -1,6 +1,7 @@
-import { inject, Injectable, OnDestroy, signal } from '@angular/core';
+import { effect, inject, Injectable, OnDestroy, signal } from '@angular/core';
 import { Track } from '../models/track.model';
 import { TrackService } from './track.service';
+import { AuthService } from './auth.service';
 
 const FAVORITES_KEY = 'gpc_favorite_tracks';
 
@@ -11,6 +12,7 @@ const FAVORITES_KEY = 'gpc_favorite_tracks';
 @Injectable({ providedIn: 'root' })
 export class AudioPlayerService implements OnDestroy {
   private readonly trackService = inject(TrackService);
+  private readonly auth = inject(AuthService);
 
   readonly currentTrack = signal<Track | null>(null);
   readonly audioUrl = signal('');
@@ -18,7 +20,15 @@ export class AudioPlayerService implements OnDestroy {
   readonly error = signal('');
   readonly loop = signal(false);
   readonly playbackRate = signal<number>(1);
-  readonly favoriteIds = signal<Set<string>>(this.loadFavorites());
+  readonly favoriteIds = signal<Set<string>>(new Set());
+
+  constructor() {
+    effect(() => {
+      // Recharge les favoris propres à l'utilisateur connecté lors d'un changement de compte.
+      this.auth.currentUser();
+      this.favoriteIds.set(this.loadFavorites());
+    });
+  }
 
   ngOnDestroy(): void {
     this.revokeCurrentUrl();
@@ -104,9 +114,14 @@ export class AudioPlayerService implements OnDestroy {
     }
   }
 
+  private favoritesKey(): string {
+    const userId = this.auth.currentUser()?.id || 'anonymous';
+    return `${FAVORITES_KEY}_${userId}`;
+  }
+
   private loadFavorites(): Set<string> {
     try {
-      const raw = localStorage.getItem(FAVORITES_KEY);
+      const raw = localStorage.getItem(this.favoritesKey());
       if (!raw) return new Set();
       return new Set(JSON.parse(raw) as string[]);
     } catch {
@@ -116,7 +131,7 @@ export class AudioPlayerService implements OnDestroy {
 
   private saveFavorites(ids: Set<string>): void {
     try {
-      localStorage.setItem(FAVORITES_KEY, JSON.stringify([...ids]));
+      localStorage.setItem(this.favoritesKey(), JSON.stringify([...ids]));
     } catch {
       // Ignore les environnements sans localStorage.
     }

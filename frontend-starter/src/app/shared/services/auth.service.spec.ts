@@ -69,5 +69,24 @@ describe('AuthService (Unit Tests)', () => {
     expect(service.currentUser()).toBeNull();
     expect(localStorage.getItem('gpc_token')).toBeNull();
   });
+
+  it('3. deleteAccount() envoie DELETE /api/users/me et déconnecte la session', () => {
+    service.token.set('fake-token');
+    service.currentUser.set({
+      id: '1',
+      name: 'Test',
+      email: 't@t.com',
+      createdAt: '',
+    });
+
+    service.deleteAccount().subscribe();
+
+    const req = httpMock.expectOne('/api/users/me');
+    expect(req.request.method).toBe('DELETE');
+    req.flush(null);
+
+    expect(service.token()).toBeNull();
+    expect(service.currentUser()).toBeNull();
+  });
 });
 

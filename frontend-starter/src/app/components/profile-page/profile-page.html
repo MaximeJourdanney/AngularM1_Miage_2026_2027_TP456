@@ -59,5 +59,20 @@
         </button>
       </div>
     </form>
+
+    <div class="danger-zone">
+      <div>
+        <strong>Supprimer mon compte</strong>
+        <small>Action irréversible : supprime votre profil, vos morceaux et vos partages.</small>
+      </div>
+      <button
+        type="button"
+        class="btn-danger"
+        (click)="deleteAccount()"
+        [disabled]="deleting()"
+      >
+        {{ deleting() ? 'Suppression…' : 'Supprimer mon compte' }}
+      </button>
+    </div>
   }
 </section>

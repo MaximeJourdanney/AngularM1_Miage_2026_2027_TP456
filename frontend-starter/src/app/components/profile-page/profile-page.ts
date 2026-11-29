@@ -1,6 +1,8 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { AuthService } from '../../shared/services/auth.service';
+import { AudioPlayerService } from '../../shared/services/audio-player.service';
 
 /**
  * Composant de la page de gestion du profil utilisateur.
@@ -14,9 +16,12 @@ import { AuthService } from '../../shared/services/auth.service';
 })
 export class ProfilePageComponent implements OnInit {
   readonly auth = inject(AuthService);
+  private readonly player = inject(AudioPlayerService);
+  private readonly router = inject(Router);
 
   readonly loading = signal(false);
   readonly saving = signal(false);
+  readonly deleting = signal(false);
   readonly uploadingAvatar = signal(false);
   readonly successMessage = signal('');
   readonly errorMessage = signal('');
@@ -109,6 +114,30 @@ export class ProfilePageComponent implements OnInit {
         this.uploadingAvatar.set(false);
         this.errorMessage.set(err.error?.message ?? "Impossible d'envoyer la photo.");
         input.value = '';
+      },
+    });
+  }
+
+  deleteAccount(): void {
+    if (
+      this.deleting() ||
+      !window.confirm(
+        'Supprimer définitivement votre compte ainsi que tous vos morceaux, partages et relations ?',
+      )
+    ) {
+      return;
+    }
+
+    this.deleting.set(true);
+    this.errorMessage.set('');
+    this.auth.deleteAccount().subscribe({
+      next: () => {
+        this.player.stop();
+        void this.router.navigateByUrl('/login');
+      },
+      error: (err: { error?: { message?: string } }) => {
+        this.deleting.set(false);
+        this.errorMessage.set(err.error?.message ?? 'Impossible de supprimer le compte.');
       },
     });
   }

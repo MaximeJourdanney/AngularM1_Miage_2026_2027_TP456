@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { AudioPlayerService } from './audio-player.service';
 import { TrackService } from './track.service';
+import { AuthService } from './auth.service';
 import { Track } from '../models/track.model';
 
 describe('AudioPlayerService (Unit Tests)', () => {
@@ -71,5 +72,39 @@ describe('AudioPlayerService (Unit Tests)', () => {
     service.stop();
     expect(service.currentTrack()).toBeNull();
     expect(service.audioUrl()).toBe('');
+  });
+
+  it('isole les favoris par utilisateur connecté', () => {
+    const auth = TestBed.inject(AuthService);
+    auth.currentUser.set({
+      id: 'user-max',
+      name: 'Max',
+      email: 'max@example.com',
+      createdAt: '2026-11-29T12:00:00.000Z',
+    });
+    TestBed.flushEffects();
+
+    service.toggleFavorite('track-1');
+    expect(service.isFavorite('track-1')).toBe(true);
+
+    // Changement d'utilisateur vers usertest : les favoris de Max ne sont pas modifiés
+    auth.currentUser.set({
+      id: 'user-test',
+      name: 'UserTest',
+      email: 'usertest@example.com',
+      createdAt: '2026-11-29T12:00:00.000Z',
+    });
+    TestBed.flushEffects();
+    expect(service.isFavorite('track-1')).toBe(false);
+
+    // Retour sur Max : son favori est toujours là
+    auth.currentUser.set({
+      id: 'user-max',
+      name: 'Max',
+      email: 'max@example.com',
+      createdAt: '2026-11-29T12:00:00.000Z',
+    });
+    TestBed.flushEffects();
+    expect(service.isFavorite('track-1')).toBe(true);
   });
 });

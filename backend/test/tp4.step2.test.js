@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { createApp } from "../src/app.js";
 import { User } from "../src/models/User.js";
+import { Track } from "../src/models/Track.js";
 import { Friendship } from "../src/models/Friendship.js";
 import { Activity } from "../src/models/Activity.js";
 
@@ -252,4 +253,28 @@ test("GET /api/friends/activity retourne le fil d'activité des amis", async () 
   assert.equal(body.total, 1);
   assert.equal(body.items[0].actorName, "Alice");
   assert.equal(body.items[0].summary, 'A publié "Funk Groove"');
+});
+
+test("DELETE /api/users/me supprime le compte et nettoie les ressources", async () => {
+  const unauth = await fetch(`${base}/api/users/me`, { method: "DELETE" });
+  assert.equal(unauth.status, 401);
+
+  const meId = new mongoose.Types.ObjectId();
+  mock.method(User, "findById", () => ({
+    select: async () => ({ _id: meId, avatarStoredName: "" }),
+  }));
+  mock.method(Track, "find", () => ({
+    select: async () => [],
+  }));
+  mock.method(Track, "deleteMany", async () => ({ deletedCount: 0 }));
+  mock.method(Track, "updateMany", async () => ({ modifiedCount: 0 }));
+  mock.method(Friendship, "deleteMany", async () => ({ deletedCount: 0 }));
+  mock.method(Activity, "deleteMany", async () => ({ deletedCount: 0 }));
+  mock.method(User, "findByIdAndDelete", async () => ({ _id: meId }));
+
+  const res = await fetch(`${base}/api/users/me`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${makeToken(meId)}` },
+  });
+  assert.equal(res.status, 204);
 });
