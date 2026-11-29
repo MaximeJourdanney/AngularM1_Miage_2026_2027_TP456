@@ -54,14 +54,6 @@
               <button type="button" class="btn-secondary" (click)="player.download(track)" title="Télécharger">
                 Télécharger
               </button>
-              <button
-                type="button"
-                class="btn-secondary"
-                (click)="player.toggleFavorite(track.id)"
-                title="Favori"
-              >
-                {{ player.isFavorite(track.id) ? '★' : '☆' }}
-              </button>
             </div>
           </div>
         } @empty {
@@ -91,9 +83,6 @@
                 {{ player.currentTrack()?.id === track.id ? 'En lecture' : 'Écouter' }}
               </button>
               <button type="button" class="btn-secondary" (click)="player.download(track)">Télécharger</button>
-              <button type="button" class="btn-secondary" (click)="player.toggleFavorite(track.id)">
-                {{ player.isFavorite(track.id) ? '★' : '☆' }}
-              </button>
             </div>
           </div>
         } @empty {
@@ -121,9 +110,6 @@
                 {{ player.currentTrack()?.id === track.id ? 'En lecture' : 'Écouter' }}
               </button>
               <button type="button" class="btn-secondary" (click)="player.download(track)">Télécharger</button>
-              <button type="button" class="btn-secondary" (click)="player.toggleFavorite(track.id)">
-                {{ player.isFavorite(track.id) ? '★' : '☆' }}
-              </button>
             </div>
           </div>
         } @empty {

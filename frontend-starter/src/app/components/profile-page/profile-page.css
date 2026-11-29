@@ -95,3 +95,31 @@
   padding: 0.65rem 1.15rem;
   flex-shrink: 0;
 }
+
+.avatar-actions {
+  margin-top: 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.avatar-actions .avatar-upload {
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
+}
+
+.avatar-actions .avatar-upload input {
+  height: 44px;
+  padding: 0.45rem 0.75rem;
+}
+
+.avatar-actions .btn-danger {
+  height: 44px;
+  padding: 0 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}

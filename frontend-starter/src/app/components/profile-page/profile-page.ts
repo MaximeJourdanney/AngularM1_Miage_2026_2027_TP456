@@ -118,6 +118,24 @@ export class ProfilePageComponent implements OnInit {
     });
   }
 
+  removeAvatar(): void {
+    if (this.uploadingAvatar()) return;
+    this.uploadingAvatar.set(true);
+    this.successMessage.set('');
+    this.errorMessage.set('');
+
+    this.auth.deleteAvatar().subscribe({
+      next: () => {
+        this.uploadingAvatar.set(false);
+        this.successMessage.set('Photo de profil supprimée.');
+      },
+      error: (err: { error?: { message?: string } }) => {
+        this.uploadingAvatar.set(false);
+        this.errorMessage.set(err.error?.message ?? 'Impossible de supprimer la photo.');
+      },
+    });
+  }
+
   deleteAccount(): void {
     if (
       this.deleting() ||

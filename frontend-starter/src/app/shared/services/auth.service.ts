@@ -81,6 +81,16 @@ export class AuthService {
     );
   }
 
+  /** Supprime la photo de profil de l'utilisateur connecté. */
+  deleteAvatar() {
+    return this.http.delete<User>('/api/users/me/avatar').pipe(
+      tap((user) => {
+        this.currentUser.set(user);
+        localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+      }),
+    );
+  }
+
   /** Supprime définitivement le compte connecté et nettoie la session locale. */
   deleteAccount() {
     return this.http.delete<void>('/api/users/me').pipe(

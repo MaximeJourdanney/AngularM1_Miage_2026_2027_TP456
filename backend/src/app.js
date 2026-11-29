@@ -320,6 +320,28 @@ export function createApp() {
     },
   );
 
+  /** Supprime la photo de profil de l'utilisateur connecté. */
+  app.delete("/api/users/me/avatar", auth, async (req, res, next) => {
+    try {
+      const user = await User.findById(req.auth.sub).select("+avatarStoredName");
+      if (!user) {
+        return res.status(404).json({ message: "Utilisateur inconnu" });
+      }
+
+      if (user.avatarStoredName) {
+        await fsPromises.unlink(path.join(AVATARS, user.avatarStoredName)).catch(() => {});
+      }
+
+      user.avatarStoredName = "";
+      user.avatarUrl = "";
+      await user.save();
+
+      res.json(user.toPublic());
+    } catch (error) {
+      next(error);
+    }
+  });
+
   /** Sert l'image de profil d'un utilisateur pour les balises <img>. */
   app.get("/api/users/:id/avatar", async (req, res, next) => {
     try {

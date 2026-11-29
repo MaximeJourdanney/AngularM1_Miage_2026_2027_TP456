@@ -30,15 +30,27 @@
         </div>
       </div>
 
-      <label class="avatar-upload">
-        Photo de profil (PNG, JPG, WebP · max 2 Mo)
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          (change)="onAvatarSelected($event)"
-          [disabled]="uploadingAvatar()"
-        />
-      </label>
+      <div class="avatar-actions">
+        <label class="avatar-upload">
+          Photo de profil (PNG, JPG, WebP · max 2 Mo)
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            (change)="onAvatarSelected($event)"
+            [disabled]="uploadingAvatar()"
+          />
+        </label>
+        @if (user.avatarUrl) {
+          <button
+            type="button"
+            class="btn-danger"
+            (click)="removeAvatar()"
+            [disabled]="uploadingAvatar()"
+          >
+            Supprimer la photo
+          </button>
+        }
+      </div>
     </div>
 
     <form [formGroup]="form" (ngSubmit)="save()">
