@@ -8,15 +8,18 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { User } from "./models/User.js";
 import { Track } from "./models/Track.js";
+import { createTp4Router, recordActivity } from "./routes/tp4.js";
 
 // Les fichiers audio restent sur le disque du serveur dans ce TP.
 // MongoDB ne conserve que leurs métadonnées : titre, nom, taille, etc.
 const UPLOADS = path.resolve("data/uploads");
+const AVATARS = path.resolve("data/avatars");
 
 try {
   // mkdirSync est utilisé au démarrage : l'application doit disposer de ce
   // dossier avant de pouvoir accepter le premier upload.
   fs.mkdirSync(UPLOADS, { recursive: true });
+  fs.mkdirSync(AVATARS, { recursive: true });
   console.log(`[startup] Dossier des uploads prêt : ${UPLOADS}`);
 } catch (error) {
   console.error("[startup] Impossible de créer le dossier des uploads", error);
@@ -39,6 +42,20 @@ const allowed = new Set([
   "audio/mp4",
   "audio/x-m4a",
 ]);
+
+const allowedAvatars = new Set(["image/png", "image/jpeg", "image/webp"]);
+const avatarUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, AVATARS),
+    filename: (_req, file, cb) =>
+      cb(null, crypto.randomUUID() + path.extname(file.originalname).toLowerCase()),
+  }),
+  limits: { fileSize: 2 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (allowedAvatars.has(file.mimetype)) return cb(null, true);
+    return cb(new Error("Format image non accepté (PNG, JPG ou WebP requis)"));
+  },
+});
 
 /**
  * Crée un jeton JWT contenant uniquement l'identité nécessaire à l'API.
@@ -267,6 +284,58 @@ export function createApp() {
     }
   });
 
+  /** Téléverse ou remplace la photo de profil de l'utilisateur connecté. */
+  app.post(
+    "/api/users/me/avatar",
+    auth,
+    avatarUpload.single("avatar"),
+    async (req, res, next) => {
+      try {
+        if (!req.file) {
+          return res.status(400).json({ message: "Image requise" });
+        }
+
+        const existing = await User.findById(req.auth.sub).select("+avatarStoredName");
+        if (!existing) {
+          await fsPromises.unlink(path.join(AVATARS, req.file.filename)).catch(() => {});
+          return res.status(404).json({ message: "Utilisateur inconnu" });
+        }
+
+        const previousFile = existing.avatarStoredName;
+        existing.avatarStoredName = req.file.filename;
+        existing.avatarUrl = `/api/users/${existing.id}/avatar?v=${Date.now()}`;
+        await existing.save();
+
+        if (previousFile) {
+          await fsPromises.unlink(path.join(AVATARS, previousFile)).catch(() => {});
+        }
+
+        res.json(existing.toPublic());
+      } catch (error) {
+        if (req.file) {
+          await fsPromises.unlink(path.join(AVATARS, req.file.filename)).catch(() => {});
+        }
+        next(error);
+      }
+    },
+  );
+
+  /** Sert l'image de profil d'un utilisateur pour les balises <img>. */
+  app.get("/api/users/:id/avatar", async (req, res, next) => {
+    try {
+      const user = await User.findById(req.params.id).select("+avatarStoredName");
+      if (!user || !user.avatarStoredName) {
+        return res.status(404).json({ message: "Avatar introuvable" });
+      }
+      const filePath = path.join(AVATARS, user.avatarStoredName);
+      res.sendFile(filePath, (err) => {
+        if (err && !res.headersSent) next(err);
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   /** Retourne une page des pistes appartenant exclusivement à l'utilisateur. */
   app.get("/api/tracks", auth, async (req, res, next) => {
     try {
@@ -288,6 +357,7 @@ export function createApp() {
           .skip((page - 1) * limit)
           .limit(limit)
           .select("-storedName")
+          .populate("sharedWith", "name email")
           .lean(),
         Track.countDocuments(filter),
       ]);
@@ -301,6 +371,18 @@ export function createApp() {
         ...track,
         id: String(track._id),
         _id: undefined,
+        sharedWith: Array.isArray(track.sharedWith)
+          ? track.sharedWith.map((u) => String(u?._id || u))
+          : [],
+        sharedUsers: Array.isArray(track.sharedWith)
+          ? track.sharedWith
+              .filter((u) => u && typeof u === "object" && u.email)
+              .map((u) => ({
+                id: String(u._id || u.id),
+                name: u.name,
+                email: u.email,
+              }))
+          : [],
       }));
 
       console.log(`[tracks] ${publicItems.length} piste(s) envoyée(s) sur ${total}`);
@@ -342,6 +424,8 @@ export function createApp() {
           return res.status(400).json({ message: "Fichier audio requis" });
         }
 
+        const visibility = req.body?.visibility ?? "private";
+
         const track = await Track.create({
           ownerId: req.auth.sub,
           title: req.body.title || req.file.originalname,
@@ -349,7 +433,17 @@ export function createApp() {
           storedName: req.file.filename,
           mimeType: req.file.mimetype,
           size: req.file.size,
+          visibility,
         });
+
+        if (visibility === "public") {
+          await recordActivity({
+            actorId: req.auth.sub,
+            type: "upload_public",
+            trackId: track._id,
+            summary: `A publié "${track.title}"`,
+          });
+        }
 
         console.log(`[tracks] Upload enregistré : ${track.id}`);
         res.status(201).json(track.toPublic());
@@ -375,12 +469,20 @@ export function createApp() {
     },
   );
 
-  /** Envoie le contenu binaire d'une piste après vérification de sa propriété. */
+  // Routes TP4 (fichiers publics, recherche, partage privé et révocation)
+  // Montées avant /api/tracks/:id/* pour éviter toute collision avec :id.
+  app.use("/api", createTp4Router(auth));
+
+  /** Envoie le contenu binaire d'une piste après vérification d'accès (propriétaire, public ou partagé). */
   app.get("/api/tracks/:id/audio", auth, async (req, res, next) => {
     try {
       const track = await Track.findOne({
         _id: req.params.id,
-        ownerId: req.auth.sub,
+        $or: [
+          { ownerId: req.auth.sub },
+          { visibility: "public" },
+          { sharedWith: req.auth.sub },
+        ],
       }).select("+storedName");
 
       if (!track) {
@@ -444,7 +546,8 @@ export function createApp() {
 
     if (
       error instanceof multer.MulterError ||
-      error?.message === "Format audio non accepté"
+      error?.message === "Format audio non accepté" ||
+      error?.message?.startsWith("Format image non accepté")
     ) {
       return res.status(400).json({ message: error.message });
     }

@@ -17,6 +17,7 @@ export class ProfilePageComponent implements OnInit {
 
   readonly loading = signal(false);
   readonly saving = signal(false);
+  readonly uploadingAvatar = signal(false);
   readonly successMessage = signal('');
   readonly errorMessage = signal('');
 
@@ -79,6 +80,29 @@ export class ProfilePageComponent implements OnInit {
         console.error('[ProfilePage] Enregistrement impossible', error);
         this.saving.set(false);
         this.errorMessage.set('Impossible de mettre à jour le nom.');
+      },
+    });
+  }
+
+  onAvatarSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    this.uploadingAvatar.set(true);
+    this.successMessage.set('');
+    this.errorMessage.set('');
+
+    this.auth.uploadAvatar(file).subscribe({
+      next: () => {
+        this.uploadingAvatar.set(false);
+        this.successMessage.set('Photo de profil mise à jour.');
+        input.value = '';
+      },
+      error: (err: { error?: { message?: string } }) => {
+        this.uploadingAvatar.set(false);
+        this.errorMessage.set(err.error?.message ?? "Impossible d'envoyer la photo.");
+        input.value = '';
       },
     });
   }

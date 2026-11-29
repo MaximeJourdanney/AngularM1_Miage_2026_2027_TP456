@@ -18,12 +18,27 @@ const schema = new mongoose.Schema(
     storedName: { type: String, required: true, select: false },
     mimeType: { type: String, required: true },
     size: { type: Number, required: true, min: 0 },
+    // Champs TP4 rétro-compatibles : toute piste existante reste privée par défaut.
+    visibility: {
+      type: String,
+      enum: ["private", "public"],
+      default: "private",
+      index: true,
+    },
+    sharedWith: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
   },
   { timestamps: true },
 );
 
 // Cet index accélère la liste des pistes d'un utilisateur triées par date.
 schema.index({ ownerId: 1, createdAt: -1 });
+schema.index({ visibility: 1, createdAt: -1 });
+schema.index({ sharedWith: 1, createdAt: -1 });
 
 /**
  * Convertit un document Mongoose en objet sûr pour le frontend.
@@ -38,6 +53,19 @@ schema.methods.toPublic = function () {
     originalName: this.originalName,
     mimeType: this.mimeType,
     size: this.size,
+    visibility: this.visibility || "private",
+    sharedWith: Array.isArray(this.sharedWith)
+      ? this.sharedWith.map((u) => String(u?._id || u))
+      : [],
+    sharedUsers: Array.isArray(this.sharedWith)
+      ? this.sharedWith
+          .filter((u) => u && typeof u === "object" && u.email)
+          .map((u) => ({
+            id: String(u._id || u.id),
+            name: u.name,
+            email: u.email,
+          }))
+      : [],
     createdAt: this.createdAt,
   };
 };

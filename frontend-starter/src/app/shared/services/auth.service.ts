@@ -69,6 +69,18 @@ export class AuthService {
       );
   }
 
+  /** Téléverse une photo de profil (PNG, JPG, WebP) et met à jour currentUser. */
+  uploadAvatar(file: File) {
+    const body = new FormData();
+    body.append('avatar', file);
+    return this.http.post<User>('/api/users/me/avatar', body).pipe(
+      tap((user) => {
+        this.currentUser.set(user);
+        localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+      }),
+    );
+  }
+
   /**
    * Déconnexion : supprime le token et les données utilisateur du localStorage
    * et remet à zéro les Signals réactifs.

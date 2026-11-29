@@ -1,0 +1,146 @@
+.explore-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.explore-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.5rem 1.75rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #0f172a 0%, #172554 55%, #111827 100%);
+  border: 1px solid rgba(6, 182, 212, 0.3);
+}
+
+.explore-banner h1 {
+  margin: 0.25rem 0 0.35rem;
+  font-size: 1.7rem;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.search-bar {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.search-bar input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.explore-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 2rem;
+  margin-top: 0.5rem;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.85rem;
+}
+
+.cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.discover-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.95rem;
+  background-color: #141a29;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  transition: transform 0.14s, border-color 0.16s;
+}
+
+.discover-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(6, 182, 212, 0.45);
+}
+
+.discover-card.playing {
+  border-color: var(--accent-secondary);
+  background: linear-gradient(145deg, rgba(6, 182, 212, 0.12), #141a29);
+}
+
+.discover-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cover-mini {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.discover-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.discover-info b {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-info small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text-secondary);
+}
+
+.badge.public {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+
+.discover-actions {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.btn-play {
+  flex: 1;
+  padding: 0.48rem 0.8rem;
+  font-size: 0.84rem;
+}
+
+.empty {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}

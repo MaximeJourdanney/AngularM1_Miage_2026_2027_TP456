@@ -1,0 +1,135 @@
+<section class="explore-section">
+  <div class="explore-banner">
+    <div>
+      <p class="eyebrow">COMMUNAUTÉ & PARTAGES</p>
+      <h1>Découvrir & Rechercher</h1>
+      <p class="subtitle">Explorez les pistes publiques récentes, recherchez par titre et écoutez les partages de vos amis.</p>
+    </div>
+    <button type="button" class="btn-secondary" (click)="loadOverview()" [disabled]="loading()">
+      Actualiser
+    </button>
+  </div>
+
+  <article class="card search-card">
+    <form class="search-bar" (submit)="$event.preventDefault(); runSearch()">
+      <input
+        type="search"
+        [formControl]="query"
+        placeholder="Rechercher un fichier (titre ou nom original)…"
+        aria-label="Search files"
+      />
+      <button type="submit" [disabled]="loading()">Rechercher</button>
+      @if (searchResults() !== null) {
+        <button type="button" class="btn-secondary" (click)="clearSearch()">Effacer</button>
+      }
+    </form>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  </article>
+
+  @if (searchResults(); as results) {
+    <article class="card">
+      <h2>Résultats pour « {{ query.value }} » ({{ results.length }})</h2>
+      <div class="cards-grid">
+        @for (track of results; track track.id) {
+          <div class="discover-card" [class.playing]="player.currentTrack()?.id === track.id">
+            <div class="discover-head">
+              <span class="cover-mini" [style.background]="coverGradient(track.title)">
+                {{ track.title.slice(0, 1).toUpperCase() }}
+              </span>
+              <div class="discover-info">
+                <b>{{ track.title }}</b>
+                <small>{{ track.originalName }}</small>
+              </div>
+              <span class="badge" [class.public]="track.visibility === 'public'">
+                {{ track.visibility === 'public' ? 'Public' : 'Privé' }}
+              </span>
+            </div>
+            <div class="discover-actions">
+              <button type="button" class="btn-play" (click)="player.play(track)">
+                {{ player.currentTrack()?.id === track.id ? 'En lecture' : 'Écouter' }}
+              </button>
+              <button type="button" class="btn-secondary" (click)="player.download(track)" title="Télécharger">
+                Télécharger
+              </button>
+              <button
+                type="button"
+                class="btn-secondary"
+                (click)="player.toggleFavorite(track.id)"
+                title="Favori"
+              >
+                {{ player.isFavorite(track.id) ? '★' : '☆' }}
+              </button>
+            </div>
+          </div>
+        } @empty {
+          <p class="empty">Aucun fichier accessible ne correspond à votre recherche.</p>
+        }
+      </div>
+    </article>
+  }
+
+  <div class="explore-columns">
+    <article class="card">
+      <h2>Fichiers publics récemment ajoutés</h2>
+      <div class="cards-list">
+        @for (track of publicTracks(); track track.id) {
+          <div class="discover-card" [class.playing]="player.currentTrack()?.id === track.id">
+            <div class="discover-head">
+              <span class="cover-mini" [style.background]="coverGradient(track.title)">
+                {{ track.title.slice(0, 1).toUpperCase() }}
+              </span>
+              <div class="discover-info">
+                <b>{{ track.title }}</b>
+                <small>{{ track.originalName }} · {{ track.createdAt.slice(0, 10) }}</small>
+              </div>
+            </div>
+            <div class="discover-actions">
+              <button type="button" class="btn-play" (click)="player.play(track)">
+                {{ player.currentTrack()?.id === track.id ? 'En lecture' : 'Écouter' }}
+              </button>
+              <button type="button" class="btn-secondary" (click)="player.download(track)">Télécharger</button>
+              <button type="button" class="btn-secondary" (click)="player.toggleFavorite(track.id)">
+                {{ player.isFavorite(track.id) ? '★' : '☆' }}
+              </button>
+            </div>
+          </div>
+        } @empty {
+          <p class="empty">Aucun fichier public pour le moment.</p>
+        }
+      </div>
+    </article>
+
+    <article class="card">
+      <h2>Partagés avec moi</h2>
+      <div class="cards-list">
+        @for (track of sharedTracks(); track track.id) {
+          <div class="discover-card" [class.playing]="player.currentTrack()?.id === track.id">
+            <div class="discover-head">
+              <span class="cover-mini" [style.background]="coverGradient(track.title)">
+                {{ track.title.slice(0, 1).toUpperCase() }}
+              </span>
+              <div class="discover-info">
+                <b>{{ track.title }}</b>
+                <small>{{ track.originalName }} · Privé partagé</small>
+              </div>
+            </div>
+            <div class="discover-actions">
+              <button type="button" class="btn-play" (click)="player.play(track)">
+                {{ player.currentTrack()?.id === track.id ? 'En lecture' : 'Écouter' }}
+              </button>
+              <button type="button" class="btn-secondary" (click)="player.download(track)">Télécharger</button>
+              <button type="button" class="btn-secondary" (click)="player.toggleFavorite(track.id)">
+                {{ player.isFavorite(track.id) ? '★' : '☆' }}
+              </button>
+            </div>
+          </div>
+        } @empty {
+          <p class="empty">Aucun fichier privé partagé avec vous.</p>
+        }
+      </div>
+    </article>
+  </div>
+</section>

@@ -15,11 +15,30 @@
 
   @if (auth.currentUser(); as user) {
     <div class="user-details">
-      <p>
-        <strong>Nom actuel :</strong> {{ user.name }}<br />
-        <strong>Adresse email :</strong> {{ user.email }}<br />
-        <small>Membre depuis le {{ user.createdAt.slice(0, 10) }}</small>
-      </p>
+      <div class="profile-avatar-row">
+        @if (user.avatarUrl) {
+          <img [src]="user.avatarUrl" alt="Photo de profil" class="profile-avatar-img" />
+        } @else {
+          <span class="profile-avatar-fallback">{{ user.name.slice(0, 1).toUpperCase() }}</span>
+        }
+        <div>
+          <p>
+            <strong>Nom actuel :</strong> {{ user.name }}<br />
+            <strong>Adresse email :</strong> {{ user.email }}<br />
+            <small>Membre depuis le {{ user.createdAt.slice(0, 10) }}</small>
+          </p>
+        </div>
+      </div>
+
+      <label class="avatar-upload">
+        Photo de profil (PNG, JPG, WebP · max 2 Mo)
+        <input
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          (change)="onAvatarSelected($event)"
+          [disabled]="uploadingAvatar()"
+        />
+      </label>
     </div>
 
     <form [formGroup]="form" (ngSubmit)="save()">

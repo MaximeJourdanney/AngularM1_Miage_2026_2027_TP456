@@ -1,20 +1,166 @@
-<header>
-  <div>
-    <b>Guitar Practice Cloud</b>
-    <small>Le cloud qui manque à votre ampli</small>
-  </div>
-  <nav aria-label="Navigation principale">
-    @if (auth.token()) {
-      <a routerLink="/tracks">Backing tracks</a>
-      <a routerLink="/profile">Profil</a>
-      <button type="button" class="btn-logout" (click)="logout()">Déconnexion</button>
-    } @else {
-      <a routerLink="/login">Connexion</a>
-      <a routerLink="/register">Inscription</a>
-    }
-  </nav>
-</header>
+@if (auth.token()) {
+  <div class="studio-shell">
+    <!-- Sidebar fixe gauche -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">SV</span>
+        <div>
+          <b>SoundVault</b>
+          <small>Audio Cloud Studio</small>
+        </div>
+      </div>
 
-<main>
-  <router-outlet />
-</main>
+      <nav class="side-nav" aria-label="Navigation principale">
+        <a routerLink="/tracks" routerLinkActive="active">
+          <span>Ma Bibliothèque</span>
+        </a>
+        <a routerLink="/explore" routerLinkActive="active">
+          <span>Découvrir</span>
+        </a>
+        <a routerLink="/friends" routerLinkActive="active">
+          <span>Amis & Activité</span>
+        </a>
+        <a routerLink="/profile" routerLinkActive="active">
+          <span>Mon Profil</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        @if (auth.currentUser(); as user) {
+          <div class="user-chip">
+            @if (user.avatarUrl) {
+              <img [src]="user.avatarUrl" alt="Avatar" class="avatar-img" />
+            } @else {
+              <span class="avatar">{{ user.name.slice(0, 1).toUpperCase() }}</span>
+            }
+            <div class="user-meta">
+              <b>{{ user.name }}</b>
+              <small>{{ user.email }}</small>
+            </div>
+          </div>
+        }
+        <button type="button" class="btn-logout" (click)="logout()">
+          Déconnexion
+        </button>
+      </div>
+    </aside>
+
+    <!-- Espace de travail principal -->
+    <div class="workspace">
+      <header class="topbar">
+        <form class="topbar-search" (submit)="$event.preventDefault(); submitGlobalSearch()">
+          <input
+            type="search"
+            [formControl]="globalSearch"
+            placeholder="Rechercher un fichier public, personnel ou partagé…"
+            aria-label="Search files"
+          />
+          <button type="submit" class="btn-search-go">Chercher</button>
+        </form>
+
+        <div class="topbar-actions">
+          <a routerLink="/tracks" class="btn-upload-pill">+ Importer un son</a>
+        </div>
+      </header>
+
+      <main class="workspace-main" [class.has-dock]="player.currentTrack() !== null">
+        <router-outlet />
+      </main>
+    </div>
+
+    <!-- Dock Audio Persistant en bas d'écran -->
+    @if (player.currentTrack(); as track) {
+      <footer class="player-dock" aria-label="Lecteur audio global">
+        <div class="dock-track">
+          <div class="equalizer" [class.loading]="player.loading()">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="dock-meta">
+            <b>{{ track.title }}</b>
+            <small>{{ track.originalName }}</small>
+          </div>
+          <button
+            type="button"
+            class="btn-fav"
+            [class.active]="player.isFavorite(track.id)"
+            (click)="player.toggleFavorite(track.id)"
+            title="Ajouter aux favoris"
+          >
+            {{ player.isFavorite(track.id) ? '★' : '☆' }}
+          </button>
+        </div>
+
+        <div class="dock-player">
+          @if (player.loading()) {
+            <span class="dock-status">Chargement du flux sécurisé…</span>
+          } @else if (player.error()) {
+            <span class="dock-error">{{ player.error() }}</span>
+          } @else if (player.audioUrl()) {
+            <audio
+              #dockAudio
+              [src]="player.audioUrl()"
+              [loop]="player.loop()"
+              (loadedmetadata)="onAudioMetadata($any($event.target))"
+              controls
+              autoplay
+            ></audio>
+          }
+        </div>
+
+        <div class="dock-controls">
+          <button
+            type="button"
+            class="btn-dock"
+            [class.active]="player.loop()"
+            (click)="player.toggleLoop()"
+            title="Boucler le backing track"
+          >
+            Boucle
+          </button>
+
+          <select
+            class="rate-select"
+            [value]="player.playbackRate()"
+            (change)="player.setPlaybackRate(+$any($event.target).value)"
+            aria-label="Vitesse de lecture"
+            title="Ralentir ou accélérer le tempo"
+          >
+            <option value="0.75">0.75x</option>
+            <option value="1">1.0x</option>
+            <option value="1.25">1.25x</option>
+          </select>
+
+          <button
+            type="button"
+            class="btn-dock"
+            (click)="player.download(track)"
+            title="Télécharger le fichier"
+          >
+            Télécharger
+          </button>
+          <button
+            type="button"
+            class="btn-dock btn-close-dock"
+            (click)="player.stop()"
+            title="Fermer le lecteur"
+          >
+            Fermer
+          </button>
+        </div>
+      </footer>
+    }
+  </div>
+} @else {
+  <div class="auth-shell">
+    <div class="auth-brand">
+      <span class="brand-icon large">SV</span>
+      <div>
+        <h1>SoundVault</h1>
+        <p>Votre studio cloud de backing tracks, partages privés & réseau de musiciens.</p>
+      </div>
+    </div>
+    <main class="auth-main">
+      <router-outlet />
+    </main>
+  </div>
+}

@@ -1,0 +1,135 @@
+.friends-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.friends-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.5rem 1.75rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #17153b 0%, #2e1065 55%, #0f172a 100%);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+}
+
+.friends-banner h1 {
+  margin: 0.25rem 0 0.35rem;
+  font-size: 1.7rem;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.invite-form {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.invite-form input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.friends-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.25rem;
+}
+
+.subhead {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin: 0.75rem 0 0.45rem;
+}
+
+.friend-row,
+.activity-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 0.95rem;
+  margin-bottom: 0.55rem;
+  background-color: #141a29;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.person b,
+.person small {
+  display: block;
+}
+
+.person small {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.avatar-sm {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  color: #fff;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.avatar-sm.muted {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+}
+
+.row-actions {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.act-left {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.act-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(124, 58, 237, 0.16);
+}
+
+.act-summary {
+  color: var(--text-secondary);
+}
+
+.activity-row small {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.empty {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}

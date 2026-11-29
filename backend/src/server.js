@@ -29,19 +29,19 @@ try {
 }
 
 try {
-  // Le compte de démonstration facilite les premiers tests des étudiants.
-  const demoEmail = "demo@example.com";
-  const demoExists = await User.exists({ email: demoEmail });
+  const demoAccounts = [
+    { name: "Demo", email: "demo@example.com", password: "Demo1234!" },
+    { name: "Alice", email: "alice@example.com", password: "Alice1234!" },
+  ];
 
-  if (!demoExists) {
-    const demoUser = await User.create({
-      name: "Demo",
-      email: demoEmail,
-      password: "Demo1234!",
-    });
-    console.log(`[startup] Compte de démonstration créé : ${demoUser.id}`);
-  } else {
-    console.log("[startup] Compte de démonstration déjà présent");
+  for (const account of demoAccounts) {
+    const exists = await User.exists({ email: account.email });
+    if (!exists) {
+      const created = await User.create(account);
+      console.log(`[startup] Compte de démonstration créé (${account.email}) : ${created.id}`);
+    } else {
+      console.log(`[startup] Compte de démonstration déjà présent : ${account.email}`);
+    }
   }
 } catch (error) {
   console.error("[startup] Impossible de préparer le compte de démonstration", error);

@@ -17,6 +17,8 @@ const schema = new mongoose.Schema(
     },
     // select:false empêche de renvoyer le hash par défaut dans les requêtes.
     passwordHash: { type: String, required: true, select: false },
+    avatarUrl: { type: String, default: "" },
+    avatarStoredName: { type: String, default: "", select: false },
   },
   { timestamps: true },
 );
@@ -54,6 +56,7 @@ schema.methods.toPublic = function () {
     id: this.id,
     name: this.name,
     email: this.email,
+    avatarUrl: this.avatarUrl || "",
     createdAt: this.createdAt,
   };
 };

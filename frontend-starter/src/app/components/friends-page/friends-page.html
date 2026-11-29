@@ -1,0 +1,120 @@
+<section class="friends-section">
+  <div class="friends-banner">
+    <div>
+      <p class="eyebrow">RÉSEAU SOCIAL MUSICIENS</p>
+      <h1>Amis & Activité</h1>
+      <p class="subtitle">Connectez-vous avec vos amis pour partager vos pistes privées et suivre leurs publications.</p>
+    </div>
+    <button type="button" class="btn-secondary" (click)="refresh()" [disabled]="loading()">
+      Actualiser
+    </button>
+  </div>
+
+  <article class="card">
+    <h2>Inviter un musicien</h2>
+    <form class="invite-form" (submit)="$event.preventDefault(); sendInvite()">
+      <input
+        type="email"
+        [formControl]="inviteEmail"
+        placeholder="Adresse email de votre ami…"
+        aria-label="Email de l'ami"
+      />
+      <button type="submit" [disabled]="!inviteEmail.value.trim() || loading()">
+        Envoyer l'invitation
+      </button>
+    </form>
+
+    @if (message()) {
+      <p class="success">{{ message() }}</p>
+    }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  </article>
+
+  <div class="friends-grid">
+    <article class="card">
+      <h2>Invitations ({{ incoming().length + outgoing().length }})</h2>
+
+      @if (incoming().length > 0) {
+        <p class="subhead">Reçues</p>
+        @for (req of incoming(); track req.friendshipId) {
+          <div class="friend-row">
+            <div class="person">
+              <span class="avatar-sm">{{ (req.from.name || 'U').slice(0, 1).toUpperCase() }}</span>
+              <div>
+                <b>{{ req.from.name || req.from.id }}</b>
+                @if (req.from.email) {
+                  <small>{{ req.from.email }}</small>
+                }
+              </div>
+            </div>
+            <div class="row-actions">
+              <button type="button" (click)="accept(req.friendshipId)">✓ Accepter</button>
+              <button type="button" class="btn-danger" (click)="remove(req.friendshipId)">Refuser</button>
+            </div>
+          </div>
+        }
+      } @else {
+        <p class="empty">Aucune invitation reçue en attente.</p>
+      }
+
+      @if (outgoing().length > 0) {
+        <p class="subhead">Envoyées</p>
+        @for (req of outgoing(); track req.friendshipId) {
+          <div class="friend-row">
+            <div class="person">
+              <span class="avatar-sm muted">{{ (req.to.name || 'U').slice(0, 1).toUpperCase() }}</span>
+              <div>
+                <b>{{ req.to.name || req.to.id }}</b>
+                @if (req.to.email) {
+                  <small>{{ req.to.email }}</small>
+                }
+              </div>
+            </div>
+            <button type="button" class="btn-danger" (click)="remove(req.friendshipId)">Annuler</button>
+          </div>
+        }
+      }
+    </article>
+
+    <article class="card">
+      <h2>Mes amis ({{ friends().length }})</h2>
+      @for (friend of friends(); track friend.friendshipId) {
+        <div class="friend-row">
+          <div class="person">
+            <span class="avatar-sm">{{ (friend.user.name || 'A').slice(0, 1).toUpperCase() }}</span>
+            <div>
+              <b>{{ friend.user.name || friend.user.id }}</b>
+              @if (friend.user.email) {
+                <small>{{ friend.user.email }}</small>
+              }
+            </div>
+          </div>
+          <button type="button" class="btn-danger" (click)="remove(friend.friendshipId)">Supprimer</button>
+        </div>
+      } @empty {
+        <p class="empty">Vous n'avez pas encore d'amis. Envoyez votre première invitation !</p>
+      }
+    </article>
+  </div>
+
+  <article class="card">
+    <h2>Activité récente des amis</h2>
+    <div class="timeline">
+      @for (act of activities(); track act.id) {
+        <div class="activity-row">
+          <div class="act-left">
+            <div>
+              <strong>{{ act.actorName || act.actorId }}</strong>
+              <span class="act-summary"> {{ act.summary }}</span>
+            </div>
+          </div>
+          <small>{{ act.createdAt.slice(0, 10) }}</small>
+        </div>
+      } @empty {
+        <p class="empty">Aucune activité récente à afficher.</p>
+      }
+    </div>
+  </article>
+</section>
