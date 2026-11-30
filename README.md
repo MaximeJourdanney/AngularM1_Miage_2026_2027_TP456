@@ -8,8 +8,7 @@ PRO Beat, Tempo & Practice transforme le prototype initial de gestion de fichier
 
 ## 🎬 Vidéo de démonstration
 
-> **[▶️ Regarder la vidéo de démonstration du projet](LIEN_VERS_LA_VIDEO_ICI)**  
-> *(Remplacer `LIEN_VERS_LA_VIDEO_ICI` par le lien YouTube / Loom / Drive / PeerTube avant le dépôt final.)*
+> **[▶️ Regarder la vidéo de démonstration du projet](https://youtu.be/C89X1MptcyA)**
 
 ---
 
